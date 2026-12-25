@@ -1,0 +1,5 @@
+*.jks
+*.keystore
+*signing*
+password*.txt
+.DS_Store
