@@ -23,9 +23,9 @@ In this repository on GitHub: Settings → Secrets and variables → Actions →
 
 | Secret | Value |
 |---|---|
-| `FTP_SERVER` | The FTP host shown in Hostinger → Files → FTP Accounts |
-| `FTP_USERNAME` | The FTP username shown there |
+| `FTP_SERVER` | `145.79.30.81` (Hostinger → Files → FTP Accounts) |
+| `FTP_USERNAME` | `u890542412.business.ecopurify.io` |
 | `FTP_PASSWORD` | The FTP password (set or reset it there) |
-| `FTP_DIR` | Only if the FTP account does not open straight into the site's `public_html`, for example `domains/business.ecopurify.io/public_html/` |
+| `FTP_DIR` | Not needed. Files go into `public_html/` by default |
 
 To run a deploy by hand: Actions → Deploy to Hostinger → Run workflow.
