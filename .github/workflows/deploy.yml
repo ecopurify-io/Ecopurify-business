@@ -1,9 +1,6 @@
-name: Deploy to Hostinger
+name: Backup upload to Hostinger (manual)
 
 on:
-  push:
-    branches: [main]
-    paths: ['site/**', '.github/workflows/deploy.yml']
   workflow_dispatch:
 
 concurrency:

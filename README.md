@@ -2,30 +2,28 @@
 
 The dashboard at https://business.ecopurify.io, its Android app download and the brochures.
 
-Everything inside `site/` is the website. Any change pushed to `main` goes live by itself:
-GitHub uploads the changed files to Hostinger and stamps a new version, so phones and
-computers reload to it within 5 minutes or as soon as the app is reopened.
+Everything inside `site/` is the website. Any change pushed to `main` goes live by itself on
+GitHub Pages, and a new version number is stamped so phones, the Android app and computers
+reload to it within 5 minutes or as soon as the app is reopened. No laptop and no Hostinger
+upload are needed.
 
 | File | What it is |
 |---|---|
 | `site/index.html` | The whole dashboard |
-| `site/version.txt` | Version stamp, written by the deploy |
+| `site/version.txt` | Version stamp, written on every publish |
 | `site/sw.js`, `site/manifest.json`, `site/icon-*.png` | Notifications and home-screen icon |
-| `site/EcoPurify-Business.apk` | Android app (it loads the live site, so it rarely changes) |
+| `site/EcoPurify-Business.apk` | Android app. It opens the live site, so it updates with it |
 | `site/*.pdf` | Product catalog and company profile |
 
-Data is not stored here. It lives in the Google Sheet behind the Apps Script backend.
-Never add the APK signing key, passwords or the Sheet's data to this repository.
+The data is not stored here. It lives in the Google Sheet behind the Apps Script backend, and
+only signed-in directors can read it. Never add the APK signing key, passwords or the Sheet's
+data to this repository: it is public.
 
-## One-time setup
+## Setup (once)
 
-In this repository on GitHub: Settings → Secrets and variables → Actions → New repository secret.
+1. Settings → Pages → Build and deployment → Source: **GitHub Actions**.
+2. Settings → Pages → Custom domain: `business.ecopurify.io`, then tick **Enforce HTTPS** once it is offered.
+3. DNS at Hostinger for ecopurify.io: record `business` → `CNAME` → `ecopurify-io.github.io`.
 
-| Secret | Value |
-|---|---|
-| `FTP_SERVER` | `145.79.30.81` (Hostinger → Files → FTP Accounts) |
-| `FTP_USERNAME` | `u890542412.business.ecopurify.io` |
-| `FTP_PASSWORD` | The FTP password (set or reset it there) |
-| `FTP_DIR` | Not needed. Files go into `public_html/` by default |
-
-To run a deploy by hand: Actions → Deploy to Hostinger → Run workflow.
+`Backup upload to Hostinger (manual)` can still copy the site to Hostinger by FTP if ever needed.
+It needs the secrets `FTP_SERVER`, `FTP_USERNAME` and `FTP_PASSWORD`.
