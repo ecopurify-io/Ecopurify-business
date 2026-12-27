@@ -13,6 +13,7 @@ upload are needed.
 | `site/version.txt` | Version stamp, written on every publish |
 | `site/sw.js`, `site/manifest.json`, `site/icon-*.png` | Notifications and home-screen icon |
 | `site/EcoPurify-Business.apk` | Android app. It opens the live site, so it updates with it |
+| `site/sales/` | Sales app for leads, at https://business.ecopurify.io/sales/. See `sales-app/README.md` |
 | `site/*.pdf` | Product catalog and company profile |
 
 The data is not stored here. It lives in the Google Sheet behind the Apps Script backend, and
