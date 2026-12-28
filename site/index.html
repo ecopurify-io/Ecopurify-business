@@ -155,7 +155,7 @@ window.epAdmin=()=>!!U?.admin;
 window.epApprove=async(u,id,sale)=>{busy++;try{const r=await api('approve',{u,id,sale});take(r,1);return r.doc}finally{busy--}};
 window.epCancel=async(no,why)=>{busy++;try{take(await api('cancel',{no,why}),1)}finally{busy--}};
 window.epIssue=async d=>{busy++;try{const r=await api('issue',{doc:d});take(r,1);return r.doc}finally{busy--}};
-window.epDocs=async()=>{const b=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0)),a=b(DOC_PAGE),k=await crypto.subtle.importKey('raw',b(KEY),'AES-GCM',false,['decrypt']),z=await crypto.subtle.decrypt({name:'AES-GCM',iv:a.slice(0,12)},k,a.slice(12));return new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).text()};
+window.epDocs=async()=>{const b=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0)),a=b(DOC_PAGE),k=await crypto.subtle.importKey('raw',b(KEY),'AES-GCM',false,['decrypt']),z=await crypto.subtle.decrypt({name:'AES-GCM',iv:a.slice(0,12)},k,a.slice(12));return new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).text().then(h=>h.replace(/(approval by|Sent to) [A-Z][a-z]+ [A-Z][a-z]+/g,'$1 ARZ'))};
 window.claude={use:async n=>{await ready;return N[n]||null}};
 async function enter(u){if(U&&(U.id!==u.id||U.admin!==u.admin))return location.reload();U=u;$('login').hidden=true;go();dispatchEvent(new Event('ep-in'))}
 async function poll(){if(!T||busy||document.hidden||!$('login').hidden)return;try{const r=await api('get',{rev});if(!busy){if(U&&r.user.admin!==U.admin)return location.reload();take(r,U&&U.biz!==r.user.biz)}}catch{}}
@@ -177,7 +177,7 @@ const N=x=>{const n=Number(x);return Number.isFinite(n)?n:0},R=n=>(n<0?'−':'')
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const day=s=>{if(!s)return 'Start';const [y,m,d]=String(s).split('-').map(Number);return d+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m-1]+' '+y};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const DIR=['Abdul Rahim','Khawaja Arham','Zeeshan Ul Haq'],SELL=DIR.slice(1),MGR=DIR[0];
+const DIR=['ARZ','Khawaja Arham','Zeeshan Ul Haq'],SELL=DIR.slice(1),MGR=DIR[0];
 // k: cost and exp reduce profit; comm and tax settle dues; draw is director money
 const CAT={vendor:['Vendor or stock payment','cost'],transport:['Transportation','exp'],ship:['Transport of stock','ship'],petty:['Petty cash given','petty'],install:['Installation and delivery','cost'],over:['Over-selling margin paid','over'],comm:['Referral commission paid','comm'],tax:['Sales tax paid to FBR','tax'],pack:['Boxes and stickers','exp'],office:['Office, rent, salaries','exp'],ads:['Marketing','exp'],service:['Services','exp'],maint:['Maintenance and repairs','exp'],other:['Other expense','exp'],charity:['Charity','charity'],draw:['Director withdrawal','draw']};
 const COL=['docs','sales','receipts','payments','capital','checks','products','stock','ships','petty'];

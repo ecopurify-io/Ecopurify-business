@@ -6,16 +6,15 @@
 <meta name="theme-color" content="#0049ac">
 <meta name="robots" content="noindex">
 <title>EcoPurify One</title>
-<link rel="manifest" href="manifest.webmanifest?v=2.0.2">
-<link rel="icon" href="icon-192.png?v=2.0.2">
-<link rel="apple-touch-icon" href="icon-192.png?v=2.0.2">
-<link rel="stylesheet" href="style.css?v=2.0.2">
+<link rel="icon" href="icon-192.png">
+<style>body{margin:0;font:17px/1.5 system-ui,sans-serif;color:#2b3142;background:#edf2f8}main{max-width:420px;margin:0 auto;padding:18vh 24px 24px;text-align:center}img{width:170px}h1{font-size:23px;margin:26px 0 8px}a{display:block;margin-top:22px;padding:15px;border-radius:12px;background:#0049ac;color:#fff;font-weight:600;text-decoration:none}</style>
 </head>
 <body>
-<div id="app"></div>
-<div id="toast" role="status" aria-live="polite"></div>
-<script>window.APP_VERSION='2.0.2'</script>
-<script src="config.js?v=2.0.2"></script>
-<script src="app.js?v=2.0.2"></script>
+<main hidden><img src="logo.png" alt="EcoPurify"><h1>EcoPurify One has a new home</h1><p>Business is now inside the app. Download the new version once and install it over this one. Your username and password stay the same.</p><a href="https://one.ecopurify.io/EcoPurify-One.apk">Download the new version</a></main>
+<noscript><a href="https://one.ecopurify.io/">Open EcoPurify One</a></noscript>
+<script>
+// The old Android app cannot show the new address inside itself, so it gets the download. Everyone else goes straight there.
+if (window.EcoSales && !window.EcoSales.save) document.querySelector('main').hidden = false; else location.replace('https://one.ecopurify.io/');
+</script>
 </body>
 </html>
