@@ -1,7 +1,7 @@
 # EcoPurify One
 
 One app for the whole team, live at https://business.ecopurify.io/one/. The login decides what each person sees:
-Admin and Director (leads, jobs, reports, Business button), Sales (leads, jobs, reports), Technician (only their own jobs).
+One master Admin login (creates logins, sets and changes access; nobody else can, and no second Admin can be made from the app), Director (leads, jobs, reports, Business button), Sales (leads, jobs, reports), Technician (only their own jobs).
 
 Leads, jobs and saved places stay in the Google Sheet. Job photos and signatures go to a private Drive folder. Nothing about customers is kept in this repository.
 

@@ -110,6 +110,18 @@ function salesTeam_() {
   const users = salesUsers_();
   return Object.keys(users).map(function (u) { const x = users[u]; return { user: u, name: x.name, role: x.role, active: !!x.active, ready: !!x.hash }; });
 }
+// There is one master login. Nobody can be made Admin from the app.
+function oneGivable_(role) { return role !== 'Admin' && ONE_ROLES.indexOf(role) >= 0; }
+function oneListed_(name, role) { // keeps the sheet's own salesperson dropdown in step
+  if (role !== 'Director' && role !== 'Sales') return true;
+  const list = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Setup').getRange('A13:A17');
+  const vals = list.getValues().map(function (r) { return String(r[0]); });
+  if (vals.indexOf(name) >= 0) return true;
+  const free = vals.indexOf('');
+  if (free < 0) return false;
+  list.getCell(free + 1, 1).setValue(salesText_(name));
+  return true;
+}
 function salesTeamSave_(me, d) {
   const lock = LockService.getScriptLock(); lock.waitLock(15000);
   try {
@@ -117,19 +129,21 @@ function salesTeamSave_(me, d) {
     if (!/^[a-z0-9._-]{3,30}$/.test(u)) return { ok: false, error: 'username' };
     let code = null;
     if (d.op === 'add') {
-      const name = clean_(d.name, 40), list = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Setup').getRange('A13:A17');
+      const name = clean_(d.name, 40);
       if (users[u]) return { ok: false, error: 'exists' };
       if (!name) return { ok: false, error: 'name' };
-      const vals = list.getValues().map(function (r) { return String(r[0]); });
-      if (ONE_ROLES.indexOf(d.role) < 0) return { ok: false, error: 'invalid' };
-      if ((d.role === 'Director' || d.role === 'Sales') && vals.indexOf(name) < 0) { // keeps the sheet's own dropdown in step
-        const free = vals.indexOf('');
-        if (free < 0) return { ok: false, error: 'full' };
-        list.getCell(free + 1, 1).setValue(salesText_(name));
-      }
+      if (!oneGivable_(d.role)) return { ok: false, error: 'invalid' };
+      if (!oneListed_(name, d.role)) return { ok: false, error: 'full' };
       users[u] = { name: name, role: d.role, active: true };
     }
     if (!users[u]) return { ok: false, error: 'nouser' };
+    if (d.op === 'role') { // a new access level starts at the person's next sign-in
+      if (u === me.user) return { ok: false, error: 'self' };
+      if (!oneGivable_(d.role)) return { ok: false, error: 'invalid' };
+      if (!oneListed_(users[u].name, d.role)) return { ok: false, error: 'full' };
+      users[u].role = d.role;
+      salesEndSessions_(u);
+    }
     if (d.op === 'off' || d.op === 'on') {
       if (u === me.user) return { ok: false, error: 'self' };
       users[u].active = d.op === 'on';

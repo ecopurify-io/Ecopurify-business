@@ -131,8 +131,8 @@ const P = {
     const me = S.me, ad = me.role === 'Admin';
     return `${boss() ? `<section class="sec"><h2>Business dashboard</h2><p class="sub">Sales, payments, inventory and accounts. It has its own login.</p><button class="btn go w" data-biz style="margin-top:14px">${I.biz}Open Business</button></section>` : ''}<section class="sec"><h2>${esc(me.name)}</h2><p class="sub">Signed in as ${esc(me.user)} (${ROLE[me.role]})</p><button class="btn w" id="out" style="margin-top:14px">Sign out</button></section>
       ${ad ? `<section class="sec"><h2>Team</h2>${newCode ? `<div class="note">Give this one-time code to <b>${esc(newCode.user)}</b>. They tap "First time? Use your code" and choose their own password. It works once, for 7 days.<div class="code">${newCode.code}</div>It will not be shown again.</div>` : ''}
-        ${team ? team.map(u => `<div class="user" data-u="${esc(u.user)}"><div><b>${esc(u.name)}</b><br><span class="sub">${esc(u.user)}, ${ROLE[u.role]}${!u.active ? ', switched off' : u.ready ? '' : ', no password yet'}</span></div>${u.active ? '<button class="btn" data-t="code">New code</button>' : ''}${u.user === me.user ? '' : `<button class="btn" data-t="${u.active ? 'off' : 'on'}">${u.active ? 'Switch off' : 'Switch on'}</button>`}</div>`).join('') : '<p class="sub">Loading…</p>'}
-        <form id="add"><label class="l" for="an">Add a person</label><input class="f" id="an" placeholder="Full name or short name" autocomplete="off"><label class="l" for="au">Username</label><input class="f" id="au" autocapitalize="none" autocomplete="off"><label class="l" for="ar">Access</label><select class="f" id="ar"><option value="Technician">Technician: only their own jobs</option><option value="Sales">Sales: leads and jobs</option><option value="Director">Director: sales plus the Business button</option><option value="Admin">Admin: everything, and manage the team</option></select><button class="btn go w" style="margin-top:14px">Add and get code</button></form></section>` : ''}
+        ${team ? team.map(u => `<div class="user" data-u="${esc(u.user)}"><div><b>${esc(u.name)}</b><br><span class="sub">${esc(u.user)}, ${ROLE[u.role]}${!u.active ? ', switched off' : u.ready ? '' : ', no password yet'}</span></div>${u.active ? '<button class="btn" data-t="code">New code</button>' : ''}${u.user === me.user ? '' : `<select class="f" data-role="${esc(u.user)}" aria-label="Access for ${esc(u.name)}">${['Technician', 'Sales', 'Director'].map(x => `<option${x === u.role ? ' selected' : ''}>${x}</option>`).join('')}</select><button class="btn" data-t="${u.active ? 'off' : 'on'}">${u.active ? 'Switch off' : 'Switch on'}</button>`}</div>`).join('') : '<p class="sub">Loading…</p>'}
+        <form id="add"><label class="l" for="an">Add a person</label><input class="f" id="an" placeholder="Full name or short name" autocomplete="off"><label class="l" for="au">Username</label><input class="f" id="au" autocapitalize="none" autocomplete="off"><label class="l" for="ar">Access</label><select class="f" id="ar"><option value="Technician">Technician: only their own jobs</option><option value="Sales">Sales: leads and jobs</option><option value="Director">Director: sales plus the Business button</option></select><button class="btn go w" style="margin-top:14px">Add and get code</button></form></section>` : ''}
       <p class="sub" style="text-align:center">EcoPurify One, version ${window.APP_VERSION}<br>© 2026 All rights reserved by EcoPurify.<br>Powered by ARZ</p>`;
   }
 };
@@ -364,6 +364,12 @@ app.addEventListener('submit', async e => {
   const user = $('#au').value.trim().toLowerCase(); $('#add button').disabled = true;
   const r = await api('teamSave', { op: 'add', user, name: $('#an').value, role: $('#ar').value });
   if (r.ok) { teamDone(r, user); load(); } else { $('#add button').disabled = false; toast(ERR[r.error] || ERR.failed); }
+});
+app.addEventListener('change', async e => {
+  const user = e.target.dataset.role; if (!user) return;
+  e.target.disabled = true;
+  const r = await api('teamSave', { op: 'role', user, role: e.target.value });
+  if (r.ok) { teamDone(r, user); load(); toast('Access changed. They sign in again to use it.'); } else { toast(ERR[r.error] || ERR.failed); getTeam(); }
 });
 async function getTeam() { const r = await api('team'); if (r.ok) { team = r.team; if (page === 'more' && !($('#an') || {}).value) render(); } }
 function teamDone(r, user) { if (!r.ok) return toast(ERR[r.error] || ERR.failed), render(); team = r.team; newCode = r.code ? { user, code: r.code } : null; if (S) { render(); scrollTo(0, 0); } }
