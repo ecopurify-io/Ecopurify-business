@@ -22,6 +22,7 @@ public class Main extends Activity {
     WebView web;
     GeolocationPermissions.Callback geo; String geoOrigin;
     ValueCallback<Uri[]> pick; File shot;
+    static long gone; static boolean clean;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -61,18 +62,27 @@ public class Main extends Activity {
                 cam.putExtra(MediaStore.EXTRA_OUTPUT, out).setClipData(ClipData.newRawUri("", out));
                 cam.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
                 if (cam.resolveActivity(getPackageManager()) != null) all.putExtra(Intent.EXTRA_INITIAL_INTENTS, new Intent[]{cam});
-                try { startActivityForResult(all, 3); } catch (ActivityNotFoundException e) { pick.onReceiveValue(null); pick = null; }
+                try { startActivityForResult(all, 3); } catch (RuntimeException e) { pick.onReceiveValue(null); pick = null; }
                 return true;
             }
         });
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) { return leave(r.getUrl()); }
+            /** The phone may stop the page to free memory. Load it again instead of closing the app; if it stops again at once, say so. */
+            @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {
+                box.removeView(v); v.destroy(); web = null;
+                long now = System.currentTimeMillis(); boolean again = now - gone < 60000; gone = now;
+                if (again) { Toast.makeText(Main.this, "The page could not open. Update \"Android System WebView\" in Play Store, then try again.", Toast.LENGTH_LONG).show(); finish(); }
+                else { clean = true; recreate(); }
+                return true;
+            }
             @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) { if (r.isForMainFrame()) offline(); }
         });
-        if (b == null || web.restoreState(b) == null) web.loadUrl(HOME);
+        if (b == null || clean || web.restoreState(b) == null) web.loadUrl(HOME);
+        clean = false;
         if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != 0)
             requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 1);
-        Alerts.schedule(this);
+        try { Alerts.schedule(this); } catch (RuntimeException e) { android.util.Log.w("EcoSales", "alerts are off", e); } // the app must open even if alerts cannot run
     }
 
     @Override public void onRequestPermissionsResult(int code, String[] p, int[] r) {
@@ -102,8 +112,8 @@ public class Main extends Activity {
         web.loadDataWithBaseURL(null, "<meta name=viewport content='width=device-width'><body style='font:17px sans-serif;text-align:center;padding:35% 24px;color:#2b3142'><b>No connection</b><p>Check your internet, then try again.</p><a style='display:inline-block;background:#0049ac;color:#fff;padding:14px 28px;border-radius:12px;text-decoration:none' href='" + HOME + "'>Try again</a>", "text/html", "utf-8", null);
     }
 
-    @Override protected void onSaveInstanceState(Bundle b) { super.onSaveInstanceState(b); web.saveState(b); }
-    @Override public void onBackPressed() { if (web.canGoBack()) web.goBack(); else super.onBackPressed(); }
+    @Override protected void onSaveInstanceState(Bundle b) { super.onSaveInstanceState(b); if (web != null) web.saveState(b); }
+    @Override public void onBackPressed() { if (web != null && web.canGoBack()) web.goBack(); else super.onBackPressed(); }
 
     class Bridge {
         @JavascriptInterface public void signedIn(String token, String api) {
