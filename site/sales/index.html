@@ -5,17 +5,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0049ac">
 <meta name="robots" content="noindex">
-<title>EcoPurify Sales</title>
-<link rel="manifest" href="manifest.webmanifest">
+<title>EcoPurify One</title>
 <link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=1.0.0">
+<style>body{margin:0;font:17px/1.5 system-ui,sans-serif;color:#2b3142;background:#edf2f8}main{max-width:420px;margin:0 auto;padding:18vh 24px 24px;text-align:center}img{width:170px}h1{font-size:23px;margin:26px 0 8px}a{display:block;margin-top:22px;padding:15px;border-radius:12px;background:#0049ac;color:#fff;font-weight:600;text-decoration:none}</style>
 </head>
 <body>
-<div id="app"></div>
-<div id="toast" role="status" aria-live="polite"></div>
-<script>window.APP_VERSION='1.0.0'</script>
-<script src="config.js?v=1.0.0"></script>
-<script src="app.js?v=1.0.0"></script>
+<main hidden><img src="logo.png" alt="EcoPurify"><h1>The sales app is now EcoPurify One</h1><p>Download it and install it over this app. Your username and password stay the same.</p><a href="/one/EcoPurify-One.apk">Download EcoPurify One</a></main>
+<noscript><a href="/one/">Open EcoPurify One</a></noscript>
+<script>
+// The old Android app cannot show the new address inside itself, so it gets the download. Everyone else goes straight there.
+if (window.EcoSales && !window.EcoSales.openBusiness) document.querySelector('main').hidden = false; else location.replace('/one/');
+</script>
 </body>
 </html>
