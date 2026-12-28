@@ -8,7 +8,7 @@ import java.io.*;
 import java.net.*;
 import org.json.*;
 
-/** Asks the sheet for new leads about every 15 minutes, which is the shortest Android allows, and shows an alert. */
+/** Asks the sheet for new leads and jobs about every 15 minutes, which is the shortest Android allows, and shows an alert. */
 public class Alerts extends JobService {
     static SharedPreferences prefs(Context c) { return c.getSharedPreferences("alerts", MODE_PRIVATE); }
 
@@ -46,12 +46,12 @@ public class Alerts extends JobService {
         long last = since; String first = "";
         for (int i = a.length() - 1; i >= 0; i--) {
             JSONObject l = a.getJSONObject(i);
-            String t = l.getString("name") + (l.optString("area").isEmpty() ? "" : ", " + l.optString("area")) + " (" + l.getString("source") + ")";
+            String t = l.optString("text", l.getString("name"));
             if (first.isEmpty()) first = t;
             box.addLine(t);
             last = Math.max(last, l.getLong("at"));
         }
-        show(a.length() == 1 ? "New lead" : a.length() + (a.length() == 10 ? " or more" : "") + " new leads", first, box);
+        show(a.length() == 1 ? "EcoPurify One" : a.length() + (a.length() == 10 ? " or more" : "") + " new updates", first, box);
         s.edit().putLong("since", last).apply();
     }
 
@@ -59,7 +59,7 @@ public class Alerts extends JobService {
         NotificationManager m = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
         Notification.Builder b;
         if (Build.VERSION.SDK_INT >= 26) {
-            m.createNotificationChannel(new NotificationChannel("leads", "New leads", NotificationManager.IMPORTANCE_HIGH));
+            m.createNotificationChannel(new NotificationChannel("leads", "New leads and jobs", NotificationManager.IMPORTANCE_HIGH));
             b = new Notification.Builder(this, "leads");
         } else b = new Notification.Builder(this).setPriority(Notification.PRIORITY_HIGH).setDefaults(Notification.DEFAULT_ALL);
         PendingIntent open = PendingIntent.getActivity(this, 0, new Intent(this, Main.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);

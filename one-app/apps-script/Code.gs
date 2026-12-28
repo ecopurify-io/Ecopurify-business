@@ -8,7 +8,7 @@ function doPost(e) {
   const lock = LockService.getScriptLock();
   try {
     const d = JSON.parse(e.postData.contents);
-    if (d.app === 'sales') return salesApi_(d); // EcoPurify Sales app, see Sales.gs
+    if (d.app === 'sales') return salesApi_(d); // EcoPurify One app
     if (d.website) return reply_({ ok: true }); // hidden box filled in: spam
     let phone = String(d.phone || '').replace(/[^0-9]/g, '').replace(/^00/, '');
     if (/^0[0-9]{10}$/.test(phone)) phone = '92' + phone.slice(1);
