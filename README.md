@@ -1,6 +1,6 @@
 # EcoPurify Business portal
 
-The dashboard at https://business.ecopurify.io, its Android app download and the brochures.
+Retired: business.ecopurify.io now sends everyone to EcoPurify One (https://one.ecopurify.io, repo ecopurify-io/Ecopurify-one), where the business dashboard lives. The brochure PDFs stay here so old links keep working.
 
 Everything inside `site/` is the website. Any change pushed to `main` goes live by itself on
 GitHub Pages, and a new version number is stamped so phones, the Android app and computers
